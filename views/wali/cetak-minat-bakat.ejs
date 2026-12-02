@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Hasil Asesmen Minat Bakat - <%= siswa.nama %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { padding: 0; margin: 0; background: white; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 p-4 sm:p-8">
+
+  <div class="max-w-4xl mx-auto mb-4 no-print flex justify-between items-center">
+    <button onclick="window.history.back()" class="px-4 py-2 bg-white rounded-xl text-xs font-bold text-slate-700 shadow-sm border hover:bg-slate-50">
+      &larr; Kembali
+    </button>
+    <button onclick="window.print()" class="px-5 py-2 bg-indigo-600 rounded-xl text-xs font-bold text-white shadow-md hover:bg-indigo-700 flex items-center space-x-1.5">
+      <i class="fa-solid fa-print"></i>
+      <span>Cetak Dokumen / Simpan PDF</span>
+    </button>
+  </div>
+
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-8 sm:p-12 border border-slate-200">
+    
+    <!-- Kop Sekolah -->
+    <div class="text-center border-b-2 border-slate-800 pb-4 mb-6">
+      <h2 class="text-base font-extrabold uppercase tracking-wider text-slate-800">LAYANAN BIMBINGAN KONSELING & PENGEMBANGAN KARIR SISWA</h2>
+      <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">LAPORAN HASIL ASESMEN MINAT BAKAT (HOLLAND RIASEC)</h1>
+      <p class="text-xs text-slate-500 mt-1">Dokumen Resmi Pemetaan Jalur Studi & Karir &bull; Tahun Ajaran 2026/2027</p>
+    </div>
+
+    <!-- Identitas Siswa -->
+    <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 text-xs">
+      <div>
+        <table class="w-full">
+          <tr><td class="font-bold text-slate-500 py-1 w-32">Nama Siswa</td><td class="font-bold text-slate-800">: <%= siswa.nama %></td></tr>
+          <tr><td class="font-bold text-slate-500 py-1">NISN</td><td class="text-slate-800">: <%= siswa.nisn %></td></tr>
+          <tr><td class="font-bold text-slate-500 py-1">Kelas / Jurusan</td><td class="text-slate-800">: <%= siswa.kelas %> (<%= siswa.jurusan %>)</td></tr>
+        </table>
+      </div>
+      <div>
+        <table class="w-full">
+          <tr><td class="font-bold text-slate-500 py-1 w-32">Tanggal Asesmen</td><td class="text-slate-800">: <%= tes.tanggal_tes %></td></tr>
+          <tr><td class="font-bold text-slate-500 py-1">Nama Wali</td><td class="text-slate-800">: <%= siswa.nama_wali %></td></tr>
+          <tr><td class="font-bold text-slate-500 py-1">Kode Holland</td><td class="font-black text-indigo-700">: <%= tes.top_codes %></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Grafik Radar & Distribusi Skor -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-8">
+      <div>
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Grafik Radar Tipologi Minat</h3>
+        <div class="max-w-xs mx-auto aspect-square">
+          <canvas id="printRadarChart"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Rincian Perolehan Skor 6 Dimensi</h3>
+        <table class="w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 text-left">Dimensi Karakteristik</th>
+              <th class="p-2 text-center">Skor</th>
+              <th class="p-2 text-left">Kategori</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tr><td class="p-2 font-bold">Realistic (R) - Praktikal & Teknis</td><td class="p-2 text-center font-bold text-emerald-600"><%= tes.skor_r %></td><td class="p-2"><%= tes.skor_r >= 18 ? 'Sangat Tinggi' : (tes.skor_r >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+            <tr><td class="p-2 font-bold">Investigative (I) - Analitis & Sains</td><td class="p-2 text-center font-bold text-blue-600"><%= tes.skor_i %></td><td class="p-2"><%= tes.skor_i >= 18 ? 'Sangat Tinggi' : (tes.skor_i >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+            <tr><td class="p-2 font-bold">Artistic (A) - Kreatif & Desain</td><td class="p-2 text-center font-bold text-purple-600"><%= tes.skor_a %></td><td class="p-2"><%= tes.skor_a >= 18 ? 'Sangat Tinggi' : (tes.skor_a >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+            <tr><td class="p-2 font-bold">Social (S) - Sosial & Mengajar</td><td class="p-2 text-center font-bold text-amber-600"><%= tes.skor_s %></td><td class="p-2"><%= tes.skor_s >= 18 ? 'Sangat Tinggi' : (tes.skor_s >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+            <tr><td class="p-2 font-bold">Enterprising (E) - Pemimpin & Bisnis</td><td class="p-2 text-center font-bold text-rose-600"><%= tes.skor_e %></td><td class="p-2"><%= tes.skor_e >= 18 ? 'Sangat Tinggi' : (tes.skor_e >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+            <tr><td class="p-2 font-bold">Conventional (C) - Terstruktur & Rapi</td><td class="p-2 text-center font-bold text-cyan-600"><%= tes.skor_c %></td><td class="p-2"><%= tes.skor_c >= 18 ? 'Sangat Tinggi' : (tes.skor_c >= 12 ? 'Sedang' : 'Rendah') %></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Deskripsi & Rekomendasi -->
+    <div class="space-y-4 text-xs mb-8">
+      <div>
+        <h4 class="font-bold text-slate-800 uppercase tracking-wider mb-1">1. Profil Karakteristik Minat</h4>
+        <p class="p-3 bg-slate-50 rounded-lg text-slate-700 leading-relaxed border"><%= tes.profil_karakteristik %></p>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-slate-800 uppercase tracking-wider mb-1">2. Rekomendasi Kejuruan SMK & Program Studi Kuliah</h4>
+        <% 
+          let smk = []; let kuliah = []; let karir = [];
+          try { smk = JSON.parse(tes.rekomendasi_jurusan_smk || '[]'); } catch(e) { smk = [tes.rekomendasi_jurusan_smk]; }
+          try { kuliah = JSON.parse(tes.rekomendasi_kuliah || '[]'); } catch(e) { kuliah = [tes.rekomendasi_kuliah]; }
+          try { karir = JSON.parse(tes.rekomendasi_karir || '[]'); } catch(e) { karir = [tes.rekomendasi_karir]; }
+        %>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 bg-slate-50 rounded-lg border">
+            <span class="font-bold text-indigo-800 block mb-1">Jurusan SMK Terkait:</span>
+            <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+              <% smk.forEach(item => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border">
+            <span class="font-bold text-blue-800 block mb-1">Prodi Kuliah / Perguruan Tinggi:</span>
+            <ul class="list-disc list-inside text-slate-600 space-y-0.5">
+              <% (kuliah.length > 0 ? kuliah : ['Sesuai peminatan spesifik']).forEach(item => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-slate-800 uppercase tracking-wider mb-1">3. Prospek Profesi & Karir</h4>
+        <p class="p-3 bg-slate-50 rounded-lg text-slate-700 border">
+          <%= karir.join(', ') %>
+        </p>
+      </div>
+
+      <% if (tes.catatan_guru_bk) { %>
+      <div>
+        <h4 class="font-bold text-slate-800 uppercase tracking-wider mb-1">4. Catatan Bimbingan Konseling Sekolah</h4>
+        <p class="p-3 bg-emerald-50 rounded-lg text-emerald-900 border border-emerald-200 italic">"<%= tes.catatan_guru_bk %>"</p>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Tanda Tangan Pengesahan -->
+    <div class="grid grid-cols-2 text-center text-xs mt-10 pt-4 border-t border-slate-200">
+      <div>
+        <p class="text-slate-500 mb-16">Mengetahui,<br>Orang Tua / Wali Murid</p>
+        <p class="font-bold text-slate-800 underline"><%= siswa.nama_wali %></p>
+      </div>
+      <div>
+        <p class="text-slate-500 mb-16">Guru Bimbingan Konseling Sekolah,<br>Koordinator BK</p>
+        <p class="font-bold text-slate-800 underline">Dra. Hj. Ratna Sari, M.Pd.</p>
+        <p class="text-[10px] text-slate-400">NIP. 19780812 200501 2 003</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const ctx = document.getElementById('printRadarChart');
+      if (ctx) {
+        new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels: ['R', 'I', 'A', 'S', 'E', 'C'],
+            datasets: [{
+              label: 'Skor',
+              data: [<%= tes.skor_r %>, <%= tes.skor_i %>, <%= tes.skor_a %>, <%= tes.skor_s %>, <%= tes.skor_e %>, <%= tes.skor_c %>],
+              backgroundColor: 'rgba(99, 102, 241, 0.25)',
+              borderColor: 'rgba(79, 70, 229, 1)',
+              borderWidth: 2,
+              pointBackgroundColor: 'rgba(79, 70, 229, 1)'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                beginAtZero: true,
+                suggestedMax: 25,
+                ticks: { display: false }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

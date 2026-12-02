@@ -1,0 +1,197 @@
+<%- include('partials/header') %>
+
+<div class="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-indigo-50 flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full mx-auto">
+    
+    <!-- Branding Header -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-lg shadow-emerald-200 mb-4 transform hover:scale-105 transition-transform">
+        <i class="fa-solid fa-hands-holding-child text-3xl"></i>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">Portal Wali Murid</h1>
+      <p class="mt-2 text-sm text-slate-600 max-w-sm mx-auto">
+        Konsultasi & Ruang Tumbuh Kembang Karakter Anak Bersama Bimbingan Konseling (BK) Sekolah
+      </p>
+    </div>
+
+    <!-- Flash message in login -->
+    <% if (flash) { %>
+      <div class="mb-4 p-4 rounded-xl flex items-center space-x-3 border shadow-sm <%= flash.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : (flash.type === 'danger' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-sky-50 text-sky-800 border-sky-200') %>">
+        <i class="fa-solid <%= flash.type === 'success' ? 'fa-circle-check text-emerald-600' : 'fa-circle-exclamation text-rose-600' %>"></i>
+        <p class="text-sm font-medium"><%= flash.message %></p>
+      </div>
+    <% } %>
+
+    <!-- Card Login -->
+    <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+      
+      <!-- Tab Navigation -->
+      <div class="grid grid-cols-2 border-b border-slate-100 p-1.5 bg-slate-50/80 m-3 rounded-2xl">
+        <button id="tab-btn-wali" onclick="switchTab('wali')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm bg-white text-emerald-700">
+          <i class="fa-solid fa-user-group mr-1.5 text-emerald-600"></i>Wali Murid / Siswa
+        </button>
+        <button id="tab-btn-bk" onclick="switchTab('bk')" class="py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition-all">
+          <i class="fa-solid fa-user-tie mr-1.5 text-indigo-600"></i>Guru BK / Konselor
+        </button>
+      </div>
+
+      <!-- Tab Content: Form Wali Murid -->
+      <div id="tab-content-wali" class="p-6 sm:p-8">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold text-slate-800">Masuk sebagai Orang Tua / Wali</h2>
+          <p class="text-xs text-slate-500 mt-1">Masukkan Nomor Induk Siswa Nasional (NISN) dan Tanggal Lahir anak Anda.</p>
+        </div>
+
+        <form action="/login/wali" method="POST" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              NISN Siswa <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-id-card"></i>
+              </span>
+              <input type="text" name="nisn" required placeholder="Contoh: 0071234501" value="0071234501"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">10 digit nomor NISN yang tertera di kartu pelajar.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Tanggal Lahir Siswa / PIN <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-calendar-day"></i>
+              </span>
+              <input type="text" name="tanggal_lahir" required placeholder="YYYY-MM-DD (Contoh: 2008-05-15)" value="2008-05-15"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Format tahun-bulan-tanggal atau password standar.</p>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-200 transition-colors flex items-center justify-center space-x-2">
+            <span>Masuk ke Ruang Wali Murid</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Tab Content: Form Guru BK -->
+      <div id="tab-content-bk" class="p-6 sm:p-8 hidden">
+        <div class="mb-5">
+          <h2 class="text-lg font-bold text-slate-800">Masuk sebagai Guru BK / Konselor</h2>
+          <p class="text-xs text-slate-500 mt-1">Gunakan akun staf Bimbingan Konseling yang telah terdaftar di sekolah.</p>
+        </div>
+
+        <form action="/login/bk" method="POST" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Username Staf BK <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-user-tie"></i>
+              </span>
+              <input type="text" name="username" required placeholder="Username BK (e.g. ratna_bk)" value="ratna_bk"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+              Kata Sandi (Password) <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-lock"></i>
+              </span>
+              <input type="password" name="password" required placeholder="Password Anda" value="password123"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md shadow-indigo-200 transition-colors flex items-center justify-center space-x-2">
+            <span>Masuk Ruang Guru BK</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Quick Demo Login Switcher (1-Klik untuk Evaluasi Instan) -->
+    <div class="mt-8 bg-white/80 backdrop-blur rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center">
+          <i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i>Quick Login Demo (1-Klik)
+        </span>
+        <span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-full">Siap Pakai</span>
+      </div>
+
+      <!-- Demo Wali Murid -->
+      <div class="mb-3">
+        <p class="text-xs font-semibold text-slate-700 mb-2">Pilih Akun Wali Murid / Siswa:</p>
+        <div class="space-y-1.5">
+          <% siswaList.forEach(s => { %>
+            <a href="/quick-login/wali/<%= s.nisn %>" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 transition-all text-xs group">
+              <div class="flex items-center space-x-2.5 truncate">
+                <div class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+                  <%= s.nama.charAt(0) %>
+                </div>
+                <div class="truncate">
+                  <span class="font-bold text-slate-800 group-hover:text-emerald-700"><%= s.nama %></span>
+                  <span class="text-slate-400 text-[10px] ml-1">(<%= s.kelas %>)</span>
+                  <div class="text-[10px] text-slate-500">Wali: <%= s.nama_wali %></div>
+                </div>
+              </div>
+              <span class="text-[10px] font-semibold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity">Masuk &rarr;</span>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Demo Guru BK -->
+      <div>
+        <p class="text-xs font-semibold text-slate-700 mb-2">Pilih Akun Guru BK:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <% bkList.forEach(b => { %>
+            <a href="/quick-login/bk/<%= b.username %>" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-100 hover:border-indigo-200 transition-all text-xs group">
+              <div class="truncate">
+                <span class="font-bold text-slate-800 group-hover:text-indigo-700 block truncate"><%= b.nama_lengkap.split(',')[0] %></span>
+                <span class="text-[10px] text-slate-500 block truncate"><%= b.spesialisasi.split('&')[0] %></span>
+              </div>
+              <span class="text-[10px] font-semibold text-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity">&rarr;</span>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function switchTab(tab) {
+    const tabWali = document.getElementById('tab-content-wali');
+    const tabBk = document.getElementById('tab-content-bk');
+    const btnWali = document.getElementById('tab-btn-wali');
+    const btnBk = document.getElementById('tab-btn-bk');
+
+    if (tab === 'wali') {
+      tabWali.classList.remove('hidden');
+      tabBk.classList.add('hidden');
+      btnWali.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm bg-white text-emerald-700';
+      btnBk.className = 'py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition-all';
+    } else {
+      tabWali.classList.add('hidden');
+      tabBk.classList.remove('hidden');
+      btnBk.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm bg-white text-indigo-700';
+      btnWali.className = 'py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-500 hover:text-slate-800 transition-all';
+    }
+  }
+</script>
+
+<%- include('partials/footer') %>

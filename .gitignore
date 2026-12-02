@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+cloudflared.exe
+download-cloudflared.js
+hf-*.js
+test-public.js
+test_app.js
+*.log

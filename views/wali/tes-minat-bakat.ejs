@@ -1,0 +1,321 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header Section -->
+  <div class="mb-8">
+    <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+      <a href="/wali/dashboard" class="hover:text-emerald-600">Beranda</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold">Minat & Bakat</span>
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Tes Minat Bakat Digital & Penelusuran Karir Masa Depan</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Berdasarkan Model Tipologi Karir Holland (RIASEC) untuk membantu orang tua mengarahkan peminatan kejuruan SMK, pilihan kuliah, dan prospek dunia kerja anak.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="#kuesioner" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all">
+          <i class="fa-solid fa-pen-to-square mr-2"></i>Ambil / Ulangi Asesmen
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profil Siswa Terkait -->
+  <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between mb-8">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500">Hasil Pemetaan Karir Untuk:</div>
+        <div class="text-sm font-bold text-slate-800"><%= siswa.nama %> <span class="text-xs text-slate-500 font-normal">(Kelas <%= siswa.kelas %> - <%= siswa.jurusan %>)</span></div>
+      </div>
+    </div>
+    <div class="text-xs text-slate-500 hidden sm:block">
+      Total Asesmen Tersimpan: <strong class="text-slate-800"><%= hasilTes.length %></strong>
+    </div>
+  </div>
+
+  <!-- HASIL TES MINAT BAKAT TERKINI (Jika Ada) -->
+  <% if (hasilTes.length > 0) { 
+       const latest = hasilTes[0];
+       let smkList = [];
+       let kuliahList = [];
+       let karirList = [];
+       try { smkList = JSON.parse(latest.rekomendasi_jurusan_smk || '[]'); } catch(e) { smkList = [latest.rekomendasi_jurusan_smk]; }
+       try { kuliahList = JSON.parse(latest.rekomendasi_kuliah || '[]'); } catch(e) { kuliahList = [latest.rekomendasi_kuliah]; }
+       try { karirList = JSON.parse(latest.rekomendasi_karir || '[]'); } catch(e) { karirList = [latest.rekomendasi_karir]; }
+  %>
+  <div id="hasil" class="bg-white rounded-3xl p-6 sm:p-8 border border-indigo-100 shadow-xl shadow-indigo-100/50 mb-12">
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 mb-6">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <i class="fa-solid fa-circle-check mr-1.5 text-indigo-600"></i>Laporan Asesmen Terkini (<%= latest.tanggal_tes %>)
+        </span>
+        <h2 class="text-xl font-black text-slate-800 mt-2">
+          Profil Minat Dominan: <span class="text-indigo-600"><%= latest.top_codes %></span>
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a href="/wali/tes-minat-bakat/cetak/<%= latest.id %>" target="_blank" class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+          <i class="fa-solid fa-print mr-1.5 text-slate-500"></i>Cetak Laporan Resmi (A4)
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Radar Chart RIASEC (5 Cols) -->
+      <div class="lg:col-span-5 bg-slate-50/70 p-6 rounded-2xl border border-slate-200/80">
+        <h3 class="text-sm font-bold text-slate-800 text-center mb-1">Distribusi Minat 6 Dimensi Holland</h3>
+        <p class="text-xs text-slate-500 text-center mb-4">Grafik Radar Skor Karakteristik Potensi</p>
+        
+        <div class="relative w-full max-w-sm mx-auto aspect-square flex items-center justify-center">
+          <canvas id="fullRadarChart"></canvas>
+        </div>
+
+        <!-- Breakdown Skor Angka -->
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-200 text-center">
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Realistic (R)</span>
+            <span class="text-sm font-black text-emerald-600"><%= latest.skor_r %></span>
+          </div>
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Investigative (I)</span>
+            <span class="text-sm font-black text-blue-600"><%= latest.skor_i %></span>
+          </div>
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Artistic (A)</span>
+            <span class="text-sm font-black text-purple-600"><%= latest.skor_a %></span>
+          </div>
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Social (S)</span>
+            <span class="text-sm font-black text-amber-600"><%= latest.skor_s %></span>
+          </div>
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Enterprising (E)</span>
+            <span class="text-sm font-black text-rose-600"><%= latest.skor_e %></span>
+          </div>
+          <div class="bg-white p-2 rounded-xl border border-slate-100">
+            <span class="text-[10px] text-slate-400 font-bold block">Conventional (C)</span>
+            <span class="text-sm font-black text-cyan-600"><%= latest.skor_c %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analisis & Rekomendasi Karir (7 Cols) -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <!-- Karakteristik Kepribadian -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Analisis Karakteristik Minat</h3>
+          <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+            <%= latest.profil_karakteristik %>
+          </div>
+        </div>
+
+        <!-- Rekomendasi Jurusan SMK -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-graduation-cap text-indigo-600 mr-1.5"></i>Rekomendasi Jurusan SMK / Kejuruan
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <% smkList.forEach(jurusan => { %>
+              <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 flex items-center space-x-2">
+                <i class="fa-solid fa-check text-emerald-500"></i>
+                <span><%= jurusan %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Rekomendasi Kuliah -->
+        <% if (kuliahList && kuliahList.length > 0) { %>
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-building-columns text-blue-600 mr-1.5"></i>Rekomendasi Program Studi Perguruan Tinggi (Kuliah)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <% kuliahList.forEach(k => { %>
+              <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 flex items-center space-x-2">
+                <i class="fa-solid fa-circle-dot text-blue-500 text-[10px]"></i>
+                <span><%= k %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Rekomendasi Karir Masa Depan -->
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-briefcase text-emerald-600 mr-1.5"></i>Prospek Profesi & Karir Masa Depan
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <% karirList.forEach(karir => { %>
+              <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 flex items-center space-x-2">
+                <i class="fa-solid fa-arrow-trend-up text-teal-500"></i>
+                <span><%= karir %></span>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Catatan Guru BK & Lampiran Berkas Eksternal -->
+        <div class="pt-4 border-t border-slate-100 space-y-3">
+          <% if (latest.catatan_guru_bk) { %>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+              <span class="font-bold text-slate-700 block mb-1">Catatan Bimbingan Konseling Sekolah:</span>
+              <p class="text-slate-600 italic">"<%= latest.catatan_guru_bk %>"</p>
+            </div>
+          <% } %>
+
+          <% if (latest.file_lampiran) { %>
+            <div class="flex items-center justify-between p-3.5 bg-emerald-50 rounded-xl border border-emerald-200">
+              <div class="flex items-center space-x-3 text-xs">
+                <i class="fa-solid fa-file-pdf text-red-500 text-xl"></i>
+                <div>
+                  <span class="font-bold text-emerald-950 block">Lampiran Dokumen Psikotes Resmi</span>
+                  <span class="text-emerald-700 text-[11px]"><%= latest.nama_file_asli || 'Hasil-Psikotes-Terakreditasi.pdf' %></span>
+                </div>
+              </div>
+              <a href="<%= latest.file_lampiran %>" target="_blank" download class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors flex items-center space-x-1.5">
+                <i class="fa-solid fa-download text-[10px]"></i>
+                <span>Unduh Berkas</span>
+              </a>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+  <% } %>
+
+  <!-- KUESIONER INTERAKTIF HOLLAND RIASEC (30 Butir) -->
+  <div id="kuesioner" class="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-sm">
+    <div class="max-w-3xl mb-8">
+      <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2 inline-block">
+        Instrumen Asesmen Mandiri
+      </span>
+      <h2 class="text-2xl font-black text-slate-800 tracking-tight">Kuesioner Minat & Bakat Holland (RIASEC)</h2>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+        Pilihlah skala minat anak untuk setiap aktivitas di bawah (1 = Sangat Tidak Tertarik, 5 = Sangat Tertarik / Sangat Suka). Dampingi anak saat mengisi agar hasilnya mencerminkan minat tulus mereka.
+      </p>
+    </div>
+
+    <form action="/wali/tes-minat-bakat/hitung" method="POST" class="space-y-6">
+      
+      <div class="space-y-4">
+        <% questions.forEach((q, index) => { %>
+          <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-100 hover:bg-slate-50 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start space-x-3">
+                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                  <%= index + 1 %>
+                </span>
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
+                  <%= q.text %>
+                </p>
+              </div>
+
+              <!-- Skala 1 - 5 Radio Buttons -->
+              <div class="flex items-center space-x-3 shrink-0 ml-9 sm:ml-0 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                <span class="text-[10px] text-slate-400 font-bold hidden sm:inline">Tidak Suka</span>
+                <% [1, 2, 3, 4, 5].forEach(val => { %>
+                  <label class="flex flex-col items-center cursor-pointer group">
+                    <input type="radio" name="q_<%= q.id %>" value="<%= val %>" <%= val === 3 ? 'checked' : '' %>
+                      class="text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
+                    <span class="text-[10px] font-bold text-slate-500 mt-0.5 group-hover:text-indigo-600"><%= val %></span>
+                  </label>
+                <% }) %>
+                <span class="text-[10px] text-slate-400 font-bold hidden sm:inline">Sangat Suka</span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="text-xs text-slate-500 flex items-center space-x-2">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span>Hasil langsung dianalisis oleh algoritma psikometri Holland sekolah.</span>
+        </div>
+        <button type="submit" class="inline-flex items-center justify-center px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-200 transition-all">
+          <i class="fa-solid fa-calculator mr-2"></i>Hitung & Simpan Analisis Minat Bakat
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</main>
+
+<% if (hasilTes.length > 0) { 
+     const latest = hasilTes[0];
+%>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('fullRadarChart');
+    if (ctx) {
+      new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: [
+            'Realistic (R)',
+            'Investigative (I)',
+            'Artistic (A)',
+            'Social (S)',
+            'Enterprising (E)',
+            'Conventional (C)'
+          ],
+          datasets: [{
+            label: 'Skor Minat Anak',
+            data: [
+              <%= latest.skor_r || 0 %>,
+              <%= latest.skor_i || 0 %>,
+              <%= latest.skor_a || 0 %>,
+              <%= latest.skor_s || 0 %>,
+              <%= latest.skor_e || 0 %>,
+              <%= latest.skor_c || 0 %>
+            ],
+            backgroundColor: 'rgba(99, 102, 241, 0.25)',
+            borderColor: 'rgba(79, 70, 229, 1)',
+            borderWidth: 2.5,
+            pointBackgroundColor: 'rgba(67, 56, 202, 1)',
+            pointBorderColor: '#fff',
+            pointHoverBackgroundColor: '#fff',
+            pointHoverBorderColor: 'rgba(67, 56, 202, 1)',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              beginAtZero: true,
+              suggestedMax: 25,
+              ticks: { stepSize: 5 }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+  });
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

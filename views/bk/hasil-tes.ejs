@@ -1,0 +1,202 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+        <a href="/bk/dashboard" class="hover:text-indigo-600">Dashboard BK</a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">Hasil Asesmen</span>
+      </div>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Bank Asesmen Minat Bakat & Psikotes Siswa</h1>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        Pantau instrumen RIASEC mandiri siswa dan unggah dokumen psikotes resmi dari lembaga psikologi eksternal mitra sekolah.
+      </p>
+    </div>
+
+    <div>
+      <button onclick="openModalUpload()" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-200 transition-all">
+        <i class="fa-solid fa-file-arrow-up mr-2"></i>Unggah Hasil Psikotes Eksternal
+      </button>
+    </div>
+  </div>
+
+  <!-- List Hasil Tes -->
+  <div class="space-y-4">
+    <% if (tesList.length === 0) { %>
+      <div class="bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-4">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Belum Ada Data Asesmen Minat Bakat</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-6">
+          Siswa dapat mengisi tes mandiri RIASEC melalui portal wali murid, atau Guru BK dapat mengunggah lembar psikotes eksternal.
+        </p>
+        <button onclick="openModalUpload()" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm">
+          <i class="fa-solid fa-upload mr-1.5"></i>Unggah Berkas Sekarang
+        </button>
+      </div>
+    <% } else { %>
+      <div class="grid grid-cols-1 gap-4">
+        <% tesList.forEach(t => { 
+             let smk = []; let karir = [];
+             try { smk = JSON.parse(t.rekomendasi_jurusan_smk || '[]'); } catch(e) { smk = [t.rekomendasi_jurusan_smk]; }
+             try { karir = JSON.parse(t.rekomendasi_karir || '[]'); } catch(e) { karir = [t.rekomendasi_karir]; }
+        %>
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide <%= t.tipe_tes === 'riasec_digital' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800' %>">
+                  <i class="<%= t.tipe_tes === 'riasec_digital' ? 'fa-solid fa-laptop-code' : 'fa-solid fa-stamp' %> mr-1.5"></i>
+                  <%= t.tipe_tes === 'riasec_digital' ? 'Tes Digital RIASEC' : 'Psikotes Eksternal' %>
+                </span>
+                <span class="text-sm font-extrabold text-slate-800"><%= t.nama_siswa %></span>
+                <span class="text-xs text-slate-500">(<%= t.kelas %> &bull; <%= t.jurusan %>)</span>
+              </div>
+              <div class="text-xs text-slate-400">
+                Tanggal: <%= t.tanggal_tes %>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Kode Tipologi Dominan</span>
+                <div class="text-base font-black text-indigo-700 mt-0.5"><%= t.top_codes %></div>
+                <p class="text-slate-600 mt-1 line-clamp-3"><%= t.profil_karakteristik %></p>
+              </div>
+
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Rekomendasi Penjurusan SMK</span>
+                <ul class="list-disc list-inside text-slate-700 space-y-0.5 font-medium">
+                  <% smk.forEach(item => { %><li><%= item %></li><% }) %>
+                </ul>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Prospek Karir & Profesi</span>
+                  <p class="text-slate-700 font-medium"><%= karir.join(', ') %></p>
+                </div>
+
+                <% if (t.file_lampiran) { %>
+                  <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between">
+                    <div class="flex items-center space-x-2 truncate">
+                      <i class="fa-solid fa-file-pdf text-red-500 text-lg"></i>
+                      <span class="font-bold text-emerald-900 truncate"><%= t.nama_file_asli || 'Hasil-Psikotes.pdf' %></span>
+                    </div>
+                    <a href="<%= t.file_lampiran %>" target="_blank" download class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-bold shrink-0 ml-2">
+                      Unduh
+                    </a>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+</main>
+
+<!-- Modal Unggah Dokumen Psikotes Eksternal -->
+<div id="modalUpload" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-file-arrow-up"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Unggah Hasil Psikotes Eksternal</h3>
+          <p class="text-xs text-slate-500">Lampirkan berkas dari biro psikologi atau lembaga mitra</p>
+        </div>
+      </div>
+      <button onclick="closeModalUpload()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <form action="/bk/hasil-tes/unggah-eksternal" method="POST" enctype="multipart/form-data" class="space-y-4">
+      
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Pilih Siswa <span class="text-rose-500">*</span>
+        </label>
+        <select name="siswa_id" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200">
+          <% siswaList.forEach(s => { %>
+            <option value="<%= s.id %>"><%= s.nama %> &mdash; (<%= s.kelas %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Tanggal Penyelenggaraan <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" name="tanggal_tes" required value="<%= new Date().toISOString().split('T')[0] %>"
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Nama / Judul Tes <span class="text-rose-500">*</span>
+          </label>
+          <input type="text" name="judul_tes" required placeholder="Contoh: Tes Psikotes Minat Bakat & IQ"
+            class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Rekomendasi Jurusan SMK (Pisahkan dengan Koma)
+        </label>
+        <input type="text" name="rekomendasi_jurusan" placeholder="Contoh: Rekayasa Perangkat Lunak, Teknik Komputer Jaringan"
+          class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Rekomendasi Bidang Karir (Pisahkan dengan Koma)
+        </label>
+        <input type="text" name="rekomendasi_karir" placeholder="Contoh: Programmer, Cyber Security, System Analyst"
+          class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Catatan Ringkas Guru BK
+        </label>
+        <textarea name="catatan_guru_bk" rows="2" placeholder="Catatan kesimpulan psikotes untuk orang tua..."
+          class="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Unggah Dokumen Berkas Hasil (PDF / Gambar) <span class="text-rose-500">*</span>
+        </label>
+        <input type="file" name="berkas_psikotes" accept=".pdf,.jpg,.jpeg,.png" required
+          class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+        <p class="text-[11px] text-slate-400 mt-1">Maksimal 10MB (Format PDF, PNG, atau JPG).</p>
+      </div>
+
+      <div class="flex justify-end space-x-3 pt-2">
+        <button type="button" onclick="closeModalUpload()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md">Simpan & Publikasikan</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModalUpload() {
+    document.getElementById('modalUpload').classList.remove('hidden');
+  }
+  function closeModalUpload() {
+    document.getElementById('modalUpload').classList.add('hidden');
+  }
+</script>
+
+<%- include('../partials/footer') %>

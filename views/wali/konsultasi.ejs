@@ -1,0 +1,355 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+        <a href="/wali/dashboard" class="hover:text-emerald-600">Beranda</a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">Konsultasi BK</span>
+      </div>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Pemesanan Sesi Konsultasi Psikologi & BK</h1>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        Jadwalkan pertemuan privat dengan Guru Bimbingan Konseling (BK) baik secara daring (Zoom) maupun tatap muka langsung di sekolah.
+      </p>
+    </div>
+
+    <div>
+      <button onclick="openModalBooking()" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-200 transition-all">
+        <i class="fa-solid fa-calendar-plus mr-2"></i>Buat Janji Konsultasi Baru
+      </button>
+    </div>
+  </div>
+
+  <!-- Profil Siswa Terkait -->
+  <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between mb-8">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+        <%= siswa.nama.charAt(0) %>
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500">Konsultasi untuk Siswa:</div>
+        <div class="text-sm font-bold text-slate-800"><%= siswa.nama %> <span class="text-xs text-slate-500 font-normal">(Kelas <%= siswa.kelas %> - <%= siswa.jurusan %>)</span></div>
+      </div>
+    </div>
+    <div class="text-right text-xs hidden sm:block">
+      <span class="text-slate-500">Wali Murid:</span>
+      <span class="font-bold text-slate-700 block"><%= siswa.nama_wali %></span>
+    </div>
+  </div>
+
+  <!-- Riwayat & Daftar Janji Temu -->
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold text-slate-800">Daftar Janji Temu Konsultasi</h2>
+      <span class="text-xs text-slate-500">Total: <%= konsultasiList.length %> Sesi</span>
+    </div>
+
+    <% if (konsultasiList.length === 0) { %>
+      <div class="bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 mx-auto flex items-center justify-center text-2xl mb-4">
+          <i class="fa-regular fa-calendar-check"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Belum Ada Janji Konsultasi</h3>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 mb-6">
+          Apakah anak menghadapi kendala belajar, perubahan perilaku, atau bingung menentukan jurusan lanjutan? Konselor kami siap berdiskusi dengan Anda.
+        </p>
+        <button onclick="openModalBooking()" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition-colors">
+          <i class="fa-solid fa-plus mr-2"></i>Ajukan Janji Temu Sekarang
+        </button>
+      </div>
+    <% } else { %>
+      <div class="grid grid-cols-1 gap-4">
+        <% konsultasiList.forEach(k => { %>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm transition-all hover:border-slate-300">
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide <%= k.tipe_sesi === 'online_zoom' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800' %>">
+                  <i class="<%= k.tipe_sesi === 'online_zoom' ? 'fa-solid fa-video' : 'fa-solid fa-school' %> mr-1.5"></i>
+                  <%= k.tipe_sesi === 'online_zoom' ? 'Daring (Zoom Meeting)' : 'Tatap Muka di Sekolah' %>
+                </span>
+                
+                <!-- Status Badge -->
+                <% if (k.status === 'pending') { %>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 flex items-center">
+                    <i class="fa-solid fa-hourglass-half mr-1.5 text-amber-600"></i>Menunggu Konfirmasi Guru BK
+                  </span>
+                <% } else if (k.status === 'approved') { %>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 flex items-center">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i>Telah Dikonfirmasi & Disetujui
+                  </span>
+                <% } else if (k.status === 'rescheduled') { %>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 flex items-center">
+                    <i class="fa-solid fa-arrows-rotate mr-1.5 text-indigo-600"></i>Ada Usulan Jadwal Baru
+                  </span>
+                <% } else if (k.status === 'completed') { %>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 flex items-center">
+                    <i class="fa-solid fa-check-double mr-1.5 text-teal-600"></i>Selesai Dilaksanakan
+                  </span>
+                <% } else if (k.status === 'cancelled') { %>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 flex items-center">
+                    <i class="fa-solid fa-ban mr-1.5 text-rose-600"></i>Dibatalkan
+                  </span>
+                <% } %>
+              </div>
+
+              <div class="text-xs text-slate-500">
+                Diajukan pada: <%= k.created_at.split(' ')[0] %>
+              </div>
+            </div>
+
+            <!-- Body Info -->
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <!-- Kolom Info Waktu & Guru BK -->
+              <div class="space-y-3">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Waktu Pertemuan</span>
+                  <div class="text-sm font-bold text-slate-800 flex items-center mt-0.5">
+                    <i class="fa-regular fa-calendar-days mr-2 text-emerald-600"></i><%= k.tanggal %>
+                  </div>
+                  <div class="text-xs text-slate-600 ml-5 mt-0.5 font-semibold">
+                    <%= k.jam %>
+                  </div>
+                </div>
+
+                <div>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Konselor Pendamping</span>
+                  <div class="text-sm font-bold text-slate-800 flex items-center mt-0.5">
+                    <i class="fa-solid fa-user-tie mr-2 text-indigo-600"></i><%= k.nama_guru_bk %>
+                  </div>
+                  <div class="text-xs text-slate-500 ml-5">
+                    <%= k.spesialisasi %>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kolom Detail Diskusi -->
+              <div class="md:col-span-2 space-y-3">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Topik Konsultasi</span>
+                  <div class="text-sm font-bold text-slate-800 mt-0.5">
+                    <%= k.topik %>
+                  </div>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs">
+                  <span class="font-bold text-slate-700 block mb-1">Catatan / Keluhan Awal dari Wali Murid:</span>
+                  <p class="text-slate-600 italic">"<%= k.catatan_wali %>"</p>
+                </div>
+
+                <!-- Jika Daring & Disetujui -->
+                <% if (k.status === 'approved' && k.tipe_sesi === 'online_zoom' && k.link_zoom) { %>
+                  <div class="bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200 p-4 rounded-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div class="text-xs font-bold text-sky-900 flex items-center">
+                          <i class="fa-solid fa-video mr-1.5 text-sky-600"></i>Tautan Sesi Zoom Siap Digunakan
+                        </div>
+                        <div class="text-xs text-sky-700 mt-1">
+                          Passcode: <code class="bg-white font-mono font-bold px-2 py-0.5 rounded border border-sky-200"><%= k.passcode_zoom || 'Tidak ada passcode' %></code>
+                        </div>
+                      </div>
+                      <a href="<%= k.link_zoom %>" target="_blank" class="inline-flex items-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors">
+                        <i class="fa-solid fa-arrow-up-right-from-square mr-1.5"></i>Buka Ruang Zoom
+                      </a>
+                    </div>
+                  </div>
+                <% } %>
+
+                <!-- Jika Tatap Muka & Disetujui -->
+                <% if (k.status === 'approved' && k.tipe_sesi === 'tatap_muka') { %>
+                  <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl text-xs text-amber-900">
+                    <div class="font-bold flex items-center mb-1">
+                      <i class="fa-solid fa-location-dot mr-1.5 text-amber-600"></i>Tempat Pertemuan di Sekolah:
+                    </div>
+                    <div><%= k.lokasi_ruang || 'Ruang Konseling BK Lantai 2, Gedung Utama' %></div>
+                    <div class="text-[11px] text-amber-700 mt-1">Mohon hadir 10 menit sebelum waktu sesi dimulai.</div>
+                  </div>
+                <% } %>
+
+                <!-- Jika Dijadwalkan Ulang -->
+                <% if (k.status === 'rescheduled') { %>
+                  <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-xl text-xs text-indigo-900">
+                    <div class="font-bold flex items-center mb-1">
+                      <i class="fa-solid fa-circle-info mr-1.5 text-indigo-600"></i>Pemberitahuan Guru BK:
+                    </div>
+                    <div><%= k.alasan_reschedule || 'Guru BK mengajukan jadwal alternatif untuk kenyamanan sesi.' %></div>
+                  </div>
+                <% } %>
+
+                <!-- Jika Selesai: Tampilkan Rangkuman Konseling & Catatan Tindak Lanjut -->
+                <% if (k.status === 'completed' && k.hasil_konseling) { %>
+                  <div class="bg-emerald-50/70 border border-emerald-200 p-4 rounded-xl text-xs space-y-3">
+                    <div>
+                      <div class="font-bold text-emerald-900 flex items-center mb-1">
+                        <i class="fa-solid fa-clipboard-check mr-1.5 text-emerald-600"></i>Kesimpulan & Hasil Konseling dari Guru BK:
+                      </div>
+                      <p class="text-emerald-800 leading-relaxed"><%= k.hasil_konseling %></p>
+                    </div>
+
+                    <% if (k.rekomendasi_tindak_lanjut) { %>
+                      <div class="pt-2 border-t border-emerald-200/60">
+                        <div class="font-bold text-emerald-900 flex items-center mb-1">
+                          <i class="fa-solid fa-list-check mr-1.5 text-emerald-600"></i>Rekomendasi Tindak Lanjut Orang Tua di Rumah:
+                        </div>
+                        <p class="text-emerald-800 leading-relaxed"><%= k.rekomendasi_tindak_lanjut %></p>
+                      </div>
+                    <% } %>
+                  </div>
+                <% } %>
+
+                <!-- Tombol Batalkan jika masih pending/approved -->
+                <% if (['pending', 'approved', 'rescheduled'].includes(k.status)) { %>
+                  <div class="flex justify-end pt-2">
+                    <form action="/wali/konsultasi/batalkan/<%= k.id %>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan jadwal konsultasi ini?')">
+                      <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center space-x-1 hover:underline">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                        <span>Batalkan Janji Ini</span>
+                      </button>
+                    </form>
+                  </div>
+                <% } %>
+
+              </div>
+
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+</main>
+
+<!-- Modal Form Pengajuan Konsultasi Baru -->
+<div id="modalBooking" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 p-6 sm:p-8">
+    
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-calendar-plus"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Ajukan Janji Konsultasi BK</h3>
+          <p class="text-xs text-slate-500">Pilih jadwal & topik yang ingin Anda diskusikan</p>
+        </div>
+      </div>
+      <button onclick="closeModalBooking()" class="text-slate-400 hover:text-slate-600 p-1">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <form action="/wali/konsultasi/baru" method="POST" class="space-y-4">
+      
+      <!-- Pilih Konselor -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Pilih Guru Bimbingan Konseling (BK) <span class="text-rose-500">*</span>
+        </label>
+        <select name="guru_bk_id" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <% guruBkList.forEach(bk => { %>
+            <option value="<%= bk.id %>"><%= bk.nama_lengkap %> &mdash; (<%= bk.spesialisasi %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <!-- Jenis Konsultasi -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Bentuk / Format Pertemuan <span class="text-rose-500">*</span>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+            <input type="radio" name="tipe_sesi" value="online_zoom" checked class="text-emerald-600 focus:ring-emerald-500">
+            <div>
+              <div class="text-xs font-bold text-slate-800 flex items-center"><i class="fa-solid fa-video text-sky-600 mr-1.5"></i>Daring (Zoom)</div>
+              <div class="text-[10px] text-slate-500">Link video call dikirimkan</div>
+            </div>
+          </label>
+          <label class="flex items-center space-x-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+            <input type="radio" name="tipe_sesi" value="tatap_muka" class="text-emerald-600 focus:ring-emerald-500">
+            <div>
+              <div class="text-xs font-bold text-slate-800 flex items-center"><i class="fa-solid fa-school text-amber-600 mr-1.5"></i>Tatap Muka</div>
+              <div class="text-[10px] text-slate-500">Di Ruang BK Sekolah</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Kategori Topik -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Topik Utama Konsultasi <span class="text-rose-500">*</span>
+        </label>
+        <select name="topik" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="Minat & Bakat / Jalur Studi Lanjut">🎯 Minat & Bakat / Penjurusan Karir & Kuliah / Kerja</option>
+          <option value="Kendala Emosional & Penyesuaian Diri">🌱 Kendala Emosional, Motivasi, & Manajemen Stres</option>
+          <option value="Kendala Belajar & Akademik">📚 Hambatan Belajar, Tugas, & Ketuntasan Nilai</option>
+          <option value="Sosial & Hubungan Teman Sebaya">🤝 Hubungan Sosial, Bullying, & Lingkungan Berteman</option>
+          <option value="Kedisiplinan & Tata Tertib Sekolah">⏱️ Kedisiplinan Kehadiran & Tata Tertib</option>
+          <option value="Lainnya">💬 Topik Khusus Lainnya</option>
+        </select>
+      </div>
+
+      <!-- Tanggal & Jam -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Pilih Tanggal <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" name="tanggal" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            min="<%= new Date().toISOString().split('T')[0] %>">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Pilihan Jam / Slot <span class="text-rose-500">*</span>
+          </label>
+          <select name="jam" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="08:30 - 09:30 WIB">08:30 - 09:30 WIB</option>
+            <option value="09:30 - 10:30 WIB">09:30 - 10:30 WIB</option>
+            <option value="11:00 - 12:00 WIB">11:00 - 12:00 WIB</option>
+            <option value="13:30 - 14:30 WIB">13:30 - 14:30 WIB</option>
+            <option value="15:30 - 16:30 WIB (Khusus Daring)">15:30 - 16:30 WIB (Daring)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Catatan / Keluhan -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Ceritakan Hal yang Ingin Didiskusikan <span class="text-rose-500">*</span>
+        </label>
+        <textarea name="catatan_wali" rows="3" required placeholder="Tuliskan latar belakang, apa yang dirasakan anak di rumah, atau pertanyaan spesifik yang ingin dibahas bersama Guru BK..."
+          class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end space-x-3">
+        <button type="button" onclick="closeModalBooking()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+          Batal
+        </button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-200 transition-colors">
+          Kirim Permohonan Jadwal
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModalBooking() {
+    document.getElementById('modalBooking').classList.remove('hidden');
+  }
+  function closeModalBooking() {
+    document.getElementById('modalBooking').classList.add('hidden');
+  }
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,7 @@
+node_modules
+.npm-cache
+cloudflared.exe
+download-cloudflared.js
+*.bat
+*.vbs
+.git

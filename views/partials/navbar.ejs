@@ -1,0 +1,143 @@
+<% if (currentUser) { %>
+<header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      
+      <!-- Logo & Brand Title -->
+      <div class="flex items-center space-x-3">
+        <a href="/" class="flex items-center space-x-3 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-200 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-hands-holding-child text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-bold text-slate-800 text-base md:text-lg tracking-tight">Portal Walimurid</span>
+              <span class="text-[10px] font-semibold tracking-wider px-2 py-0.5 rounded-full uppercase <%= currentUser.role === 'wali' ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800' %>">
+                <%= currentUser.role === 'wali' ? 'Ruang Orang Tua' : 'Bimbingan Konseling' %>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 hidden sm:block">Konsultasi & Ruang Tumbuh Kembang Siswa</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- Navigation Links (Desktop) -->
+      <nav class="hidden md:flex items-center space-x-1">
+        <% if (currentUser.role === 'wali') { %>
+          <a href="/wali/dashboard" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath === '/wali/dashboard' ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-house mr-1.5 opacity-70"></i>Beranda
+          </a>
+          <a href="/wali/konsultasi" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/wali/konsultasi') ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-regular fa-calendar-check mr-1.5 opacity-70"></i>Sesi Konsultasi
+          </a>
+          <a href="/wali/character-log" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/wali/character-log') ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-seedling mr-1.5 opacity-70"></i>Jurnal Karakter
+          </a>
+          <a href="/wali/tes-minat-bakat" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/wali/tes-minat-bakat') ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-compass mr-1.5 opacity-70"></i>Minat & Bakat
+          </a>
+        <% } else if (currentUser.role === 'bk') { %>
+          <a href="/bk/dashboard" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath === '/bk/dashboard' ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-chart-pie mr-1.5 opacity-70"></i>Dashboard
+          </a>
+          <a href="/bk/konsultasi" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/bk/konsultasi') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-calendar-days mr-1.5 opacity-70"></i>Antrean Konseling
+          </a>
+          <a href="/bk/character-log" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/bk/character-log') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-book-bookmark mr-1.5 opacity-70"></i>Catatan Karakter
+          </a>
+          <a href="/bk/siswa" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/bk/siswa') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-user-graduate mr-1.5 opacity-70"></i>Data Siswa
+          </a>
+          <a href="/bk/hasil-tes" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors <%= currentPath.startsWith('/bk/hasil-tes') ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' %>">
+            <i class="fa-solid fa-brain mr-1.5 opacity-70"></i>Hasil Asesmen
+          </a>
+        <% } %>
+      </nav>
+
+      <!-- User Profile & Action -->
+      <div class="flex items-center space-x-3">
+        <% if (currentUser.role === 'wali' && currentSiswa) { %>
+          <div class="hidden lg:flex items-center bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
+            <div class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold mr-2">
+              <%= currentSiswa.nama.charAt(0) %>
+            </div>
+            <div class="text-xs">
+              <span class="font-medium text-slate-800"><%= currentSiswa.nama %></span>
+              <span class="text-slate-500 ml-1">(<%= currentSiswa.kelas %>)</span>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-medium text-slate-600 hidden sm:inline-block max-w-[150px] truncate">
+            <%= currentUser.nama_lengkap %>
+          </span>
+          <a href="/logout" title="Keluar / Ganti Akun" class="inline-flex items-center justify-center p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+            <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation for Phone View -->
+  <div class="md:hidden flex justify-around border-t border-slate-200 bg-white py-2 px-1 text-xs">
+    <% if (currentUser.role === 'wali') { %>
+      <a href="/wali/dashboard" class="flex flex-col items-center py-1 px-2 <%= currentPath === '/wali/dashboard' ? 'text-emerald-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-house text-base mb-0.5"></i>
+        <span>Beranda</span>
+      </a>
+      <a href="/wali/konsultasi" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/wali/konsultasi') ? 'text-emerald-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-regular fa-calendar-check text-base mb-0.5"></i>
+        <span>Konsul</span>
+      </a>
+      <a href="/wali/character-log" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/wali/character-log') ? 'text-emerald-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-seedling text-base mb-0.5"></i>
+        <span>Karakter</span>
+      </a>
+      <a href="/wali/tes-minat-bakat" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/wali/tes-minat-bakat') ? 'text-emerald-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-compass text-base mb-0.5"></i>
+        <span>Minat</span>
+      </a>
+    <% } else if (currentUser.role === 'bk') { %>
+      <a href="/bk/dashboard" class="flex flex-col items-center py-1 px-2 <%= currentPath === '/bk/dashboard' ? 'text-indigo-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-chart-pie text-base mb-0.5"></i>
+        <span>Beranda</span>
+      </a>
+      <a href="/bk/konsultasi" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/bk/konsultasi') ? 'text-indigo-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
+        <span>Antrean</span>
+      </a>
+      <a href="/bk/character-log" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/bk/character-log') ? 'text-indigo-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-book-bookmark text-base mb-0.5"></i>
+        <span>Karakter</span>
+      </a>
+      <a href="/bk/siswa" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/bk/siswa') ? 'text-indigo-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-user-graduate text-base mb-0.5"></i>
+        <span>Siswa</span>
+      </a>
+      <a href="/bk/hasil-tes" class="flex flex-col items-center py-1 px-2 <%= currentPath.startsWith('/bk/hasil-tes') ? 'text-indigo-600 font-bold' : 'text-slate-500' %>">
+        <i class="fa-solid fa-brain text-base mb-0.5"></i>
+        <span>Tes</span>
+      </a>
+    <% } %>
+  </div>
+</header>
+<% } %>
+
+<!-- Flash Notifications -->
+<% if (flash) { %>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 no-print">
+    <div class="p-4 rounded-xl flex items-center justify-between border shadow-sm <%= flash.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : (flash.type === 'danger' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-sky-50 text-sky-800 border-sky-200') %>">
+      <div class="flex items-center space-x-3">
+        <i class="fa-solid <%= flash.type === 'success' ? 'fa-circle-check text-emerald-600' : (flash.type === 'danger' ? 'fa-circle-exclamation text-rose-600' : 'fa-circle-info text-sky-600') %> text-lg"></i>
+        <p class="text-sm font-medium"><%= flash.message %></p>
+      </div>
+      <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+<% } %>

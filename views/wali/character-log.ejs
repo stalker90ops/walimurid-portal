@@ -1,0 +1,201 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header Section -->
+  <div class="mb-8">
+    <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+      <a href="/wali/dashboard" class="hover:text-emerald-600">Beranda</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold">Jurnal Karakter</span>
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-slate-800 tracking-tight">Catatan Perkembangan Karakter (Character Log)</h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Jurnal kolaboratif dua arah antara Guru BK dan Orang Tua untuk memantau, mengapresiasi, dan membina kebiasaan positif anak di sekolah & rumah.
+        </p>
+      </div>
+      <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl flex items-center space-x-3 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+          <%= siswa.nama.charAt(0) %>
+        </div>
+        <div>
+          <span class="text-xs font-bold text-slate-800 block"><%= siswa.nama %></span>
+          <span class="text-[11px] text-slate-500">Kelas <%= siswa.kelas %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistik & Dimensi Karakter -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-star"></i>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Apresiasi Positif</div>
+        <div class="text-2xl font-black text-slate-800">
+          <%= logs.filter(l => l.kategori === 'positif').length %> <span class="text-xs font-medium text-slate-500">Catatan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-seedling"></i>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Perlu Pembinaan</div>
+        <div class="text-2xl font-black text-slate-800">
+          <%= logs.filter(l => l.kategori === 'pembinaan').length %> <span class="text-xs font-medium text-slate-500">Catatan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-house-chimney-check"></i>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Didampingi di Rumah</div>
+        <div class="text-2xl font-black text-emerald-600">
+          <%= logs.filter(l => l.status_wali === 'didampingi').length %> <span class="text-xs font-medium text-slate-500">Log</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center space-x-4">
+      <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Skor Karakter</div>
+        <div class="text-2xl font-black text-indigo-700">
+          <%= logs.reduce((acc, curr) => acc + curr.poin, 0) %> <span class="text-xs font-medium text-slate-500">Poin</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline Feed Jurnal Karakter -->
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold text-slate-800">Linimasa Jurnal Observasi Sekolah & Rumah</h2>
+      <span class="text-xs text-slate-500">Menampilkan <%= logs.length %> catatan observasi</span>
+    </div>
+
+    <% if (logs.length === 0) { %>
+      <div class="bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-4">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Belum Ada Catatan Karakter</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+          Guru Bimbingan Konseling akan mencatat setiap pencapaian karakter positif dan poin pembinaan siswa secara berkala.
+        </p>
+      </div>
+    <% } else { %>
+      <div class="space-y-6">
+        <% logs.forEach(log => { %>
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border <%= log.kategori === 'positif' ? 'border-emerald-200 shadow-emerald-50' : 'border-amber-200 shadow-amber-50' %> shadow-lg">
+            
+            <!-- Header Kartu -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold px-3 py-1 rounded-xl uppercase tracking-wider <%= log.kategori === 'positif' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>">
+                  <i class="<%= log.kategori === 'positif' ? 'fa-solid fa-award text-emerald-600' : 'fa-solid fa-triangle-exclamation text-amber-600' %> mr-1.5"></i>
+                  <%= log.kategori === 'positif' ? 'Apresiasi Positif' : 'Perlu Pembinaan & Perhatian' %>
+                </span>
+                <span class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-100 text-slate-700">
+                  <i class="fa-solid fa-shapes mr-1.5 text-slate-500"></i>Dimensi: <%= log.dimensi %>
+                </span>
+                <span class="text-xs font-black px-2.5 py-1 rounded-xl <%= log.poin >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' %>">
+                  <%= log.poin >= 0 ? '+' + log.poin : log.poin %> Poin
+                </span>
+              </div>
+
+              <div class="text-xs text-slate-400 flex items-center space-x-1">
+                <i class="fa-regular fa-calendar"></i>
+                <span><%= log.tanggal %></span>
+                <span class="mx-1">&bull;</span>
+                <span class="text-slate-600 font-semibold"><%= log.nama_guru_bk %></span>
+              </div>
+            </div>
+
+            <!-- Konten Observasi Guru BK -->
+            <div class="mt-5 space-y-4">
+              <div>
+                <h3 class="text-lg font-bold text-slate-800 mb-1"><%= log.judul %></h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed"><%= log.deskripsi %></p>
+              </div>
+
+              <!-- Tips Aksi Orang Tua di Rumah -->
+              <div class="bg-gradient-to-r from-emerald-50/80 to-teal-50/80 p-4 rounded-2xl border border-emerald-200">
+                <div class="text-xs font-bold text-emerald-900 mb-1.5 flex items-center">
+                  <i class="fa-solid fa-lightbulb mr-2 text-amber-500 text-sm"></i>
+                  Rekomendasi Aksi Pendampingan Orang Tua di Rumah:
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                  "<%= log.aksi_di_rumah %>"
+                </p>
+              </div>
+
+              <!-- Bagian Kolaborasi / Respon Wali Murid -->
+              <div class="mt-4 pt-4 border-t border-slate-100">
+                <% if (log.status_wali === 'didampingi') { %>
+                  <!-- Jika sudah didampingi -->
+                  <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                      <div class="flex items-center space-x-2 text-xs font-bold text-emerald-700">
+                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                        <span>Telah Didiskusikan & Didampingi di Rumah</span>
+                      </div>
+                      <span class="text-[11px] text-slate-400">Tanggal: <%= log.tanggal_didampingi %></span>
+                    </div>
+                    <% if (log.tanggapan_wali) { %>
+                      <div class="text-xs text-slate-600 italic bg-white p-3 rounded-xl border border-slate-100">
+                        <span class="font-bold text-slate-700 not-italic block mb-0.5">Catatan Balik dari Orang Tua:</span>
+                        "<%= log.tanggapan_wali %>"
+                      </div>
+                    <% } %>
+                  </div>
+                <% } else { %>
+                  <!-- Form Respon Orang Tua jika belum didampingi -->
+                  <div class="bg-amber-50/50 p-5 rounded-2xl border border-amber-200/80">
+                    <div class="flex items-center space-x-2 text-xs font-bold text-amber-900 mb-2">
+                      <i class="fa-solid fa-comments text-amber-600"></i>
+                      <span>Umpan Balik & Konfirmasi Orang Tua:</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">
+                      Setelah mendiskusikan hal ini dengan anak di rumah, berikan konfirmasi dan catatan balik kepada Guru BK agar pembinaan berkelanjutan.
+                    </p>
+
+                    <form action="/wali/character-log/dampingi/<%= log.id %>" method="POST" class="space-y-3">
+                      <div>
+                        <textarea name="tanggapan_wali" rows="2" placeholder="Tuliskan respon atau apa yang telah disepakati bersama anak di rumah (opsional)..."
+                          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"></textarea>
+                      </div>
+                      <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors">
+                          <i class="fa-solid fa-check mr-1.5"></i>Tandai Sudah Didiskusikan di Rumah & Kirim Respon
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                <% } %>
+              </div>
+
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

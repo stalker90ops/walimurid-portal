@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <div class="mb-8">
+    <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+      <a href="/bk/dashboard" class="hover:text-indigo-600">Dashboard BK</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold">Direktori Siswa</span>
+    </div>
+    <h1 class="text-2xl font-black text-slate-800 tracking-tight">Direktori Siswa & Profil Pendampingan 360&deg;</h1>
+    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+      Pantau riwayat lengkap siswa secara individual: histori janji temu, perkembangan karakter, dan hasil asesmen minat bakat.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% siswaList.forEach(s => { %>
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow-md transition-all group flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-teal-400 text-white flex items-center justify-center font-black text-lg shadow-sm">
+              <%= s.nama.charAt(0) %>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              <%= s.kelas %>
+            </span>
+          </div>
+
+          <h3 class="text-base font-extrabold text-slate-800 group-hover:text-indigo-600 transition-colors">
+            <%= s.nama %>
+          </h3>
+          <p class="text-xs text-slate-500 font-medium mb-3"><%= s.jurusan %></p>
+
+          <div class="space-y-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-2xl border border-slate-100 mb-4">
+            <div><span class="text-slate-400">NISN:</span> <strong class="text-slate-700"><%= s.nisn %></strong></div>
+            <div><span class="text-slate-400">Wali:</span> <strong class="text-slate-700"><%= s.nama_wali %></strong></div>
+            <div><span class="text-slate-400">Kontak:</span> <span class="text-slate-700"><%= s.kontak_wali %></span></div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs py-2 px-1 border-t border-slate-100">
+            <div class="flex items-center space-x-1 text-slate-500">
+              <i class="fa-regular fa-calendar-check text-indigo-600"></i>
+              <span><%= s.total_konsul %> Sesi Konsul</span>
+            </div>
+            <div class="flex items-center space-x-1 text-slate-500">
+              <i class="fa-solid fa-seedling text-teal-600"></i>
+              <span><%= s.total_log %> Log Karakter</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <a href="/bk/siswa/<%= s.id %>" class="w-full inline-flex items-center justify-center py-2 px-4 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-bold text-xs rounded-xl transition-all">
+            <span>Buka Profil 360&deg; Siswa</span>
+            <i class="fa-solid fa-arrow-right ml-1.5 text-[10px]"></i>
+          </a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

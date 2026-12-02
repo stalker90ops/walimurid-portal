@@ -1,0 +1,194 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header & Back Navigation -->
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs text-slate-500 mb-2">
+      <a href="/bk/dashboard" class="hover:text-indigo-600">Dashboard BK</a>
+      <span>/</span>
+      <a href="/bk/siswa" class="hover:text-indigo-600">Direktori Siswa</a>
+      <span>/</span>
+      <span class="text-slate-800 font-semibold"><%= siswa.nama %></span>
+    </div>
+
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center space-x-5">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-teal-500 text-white flex items-center justify-center font-black text-2xl shadow-md">
+          <%= siswa.nama.charAt(0) %>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-800"><%= siswa.nama %></h1>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Kelas <%= siswa.kelas %></span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5"><%= siswa.jurusan %></p>
+          <div class="text-xs text-slate-600 mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            <span>NISN: <strong><%= siswa.nisn %></strong></span>
+            <span>Tgl Lahir: <strong><%= siswa.tanggal_lahir %></strong></span>
+            <span>Wali: <strong><%= siswa.nama_wali %></strong> (<%= siswa.kontak_wali %>)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <a href="https://wa.me/<%= siswa.kontak_wali ? siswa.kontak_wali.replace(/^0/, '62') : '' %>" target="_blank" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors flex items-center space-x-1.5">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span>Hubungi Wali</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 Sections Tabs Layout -->
+  <div class="space-y-8">
+    
+    <!-- Tab 1: Riwayat Janji Temu Konsultasi -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm">
+            <i class="fa-regular fa-calendar-check"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">Riwayat Sesi Konsultasi BK</h2>
+            <p class="text-xs text-slate-500">Seluruh jadwal pertemuan bimbingan dengan wali murid</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"><%= konsultasiList.length %> Sesi</span>
+      </div>
+
+      <% if (konsultasiList.length === 0) { %>
+        <p class="text-xs text-slate-400 py-4 text-center">Belum ada riwayat permohonan konsultasi untuk siswa ini.</p>
+      <% } else { %>
+        <div class="space-y-3">
+          <% konsultasiList.forEach(k => { %>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold px-2 py-0.5 rounded text-[11px] uppercase <%= k.tipe_sesi === 'online_zoom' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800' %>">
+                    <%= k.tipe_sesi === 'online_zoom' ? 'Online Zoom' : 'Tatap Muka' %>
+                  </span>
+                  <span class="font-bold text-slate-800"><%= k.topik %></span>
+                </div>
+                <span class="text-slate-400"><%= k.tanggal %> &bull; <%= k.jam %></span>
+              </div>
+              <p class="text-slate-600 italic">"<%= k.catatan_wali %>"</p>
+              <% if (k.hasil_konseling) { %>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 mt-2">
+                  <strong class="text-emerald-800 block mb-0.5">Hasil Konseling:</strong>
+                  <p class="text-slate-700"><%= k.hasil_konseling %></p>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Tab 2: Jurnal Karakter & Umpan Balik Rumah -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">Jurnal Perkembangan Karakter & Umpan Balik Rumah</h2>
+            <p class="text-xs text-slate-500">Observasi perilaku di sekolah dan tindak lanjut orang tua</p>
+          </div>
+        </div>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"><%= characterLogs.length %> Catatan</span>
+      </div>
+
+      <% if (characterLogs.length === 0) { %>
+        <p class="text-xs text-slate-400 py-4 text-center">Belum ada catatan karakter untuk siswa ini.</p>
+      <% } else { %>
+        <div class="space-y-4">
+          <% characterLogs.forEach(log => { %>
+            <div class="p-4 rounded-2xl border <%= log.kategori === 'positif' ? 'bg-emerald-50/30 border-emerald-200' : 'bg-amber-50/30 border-amber-200' %> text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="font-bold px-2 py-0.5 rounded text-[11px] uppercase <%= log.kategori === 'positif' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>">
+                    <%= log.kategori === 'positif' ? 'Apresiasi Positif' : 'Perlu Pembinaan' %>
+                  </span>
+                  <span class="font-semibold text-slate-700"><%= log.dimensi %></span>
+                </div>
+                <span class="text-slate-400"><%= log.tanggal %></span>
+              </div>
+              <div class="font-bold text-slate-800 text-sm"><%= log.judul %></div>
+              <p class="text-slate-600"><%= log.deskripsi %></p>
+              
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-slate-700">
+                <strong class="text-indigo-800 block mb-0.5">Panduan Rumah:</strong>
+                <%= log.aksi_di_rumah %>
+              </div>
+
+              <% if (log.status_wali === 'didampingi') { %>
+                <div class="bg-emerald-100/50 p-2.5 rounded-xl text-emerald-900">
+                  <span class="font-bold flex items-center"><i class="fa-solid fa-check mr-1 text-emerald-600"></i>Didampingi Orang Tua:</span>
+                  <p class="italic text-[11px] mt-0.5">"<%= log.tanggapan_wali || 'Telah didampingi bersama keluarga.' %>"</p>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Tab 3: Hasil Asesmen Minat Bakat RIASEC -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">Hasil Asesmen Minat Bakat & Psikotes</h2>
+            <p class="text-xs text-slate-500">Rekomendasi jurusan studi lanjut dan prospek karir</p>
+          </div>
+        </div>
+      </div>
+
+      <% if (hasilTes.length === 0) { %>
+        <p class="text-xs text-slate-400 py-4 text-center">Siswa ini belum memiliki data asesmen minat bakat.</p>
+      <% } else { %>
+        <div class="space-y-6">
+          <% hasilTes.forEach(tes => { %>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-indigo-700 text-sm">Kode Holland: <%= tes.top_codes %></span>
+                <span class="text-slate-400"><%= tes.tanggal_tes %></span>
+              </div>
+              <p class="text-slate-700 leading-relaxed"><%= tes.profil_karakteristik %></p>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <span class="font-bold text-indigo-800 block mb-1">Rekomendasi Jurusan SMK:</span>
+                  <div class="text-slate-600"><%= tes.rekomendasi_jurusan_smk %></div>
+                </div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200">
+                  <span class="font-bold text-teal-800 block mb-1">Rekomendasi Karir:</span>
+                  <div class="text-slate-600"><%= tes.rekomendasi_karir %></div>
+                </div>
+              </div>
+
+              <% if (tes.file_lampiran) { %>
+                <div class="pt-2 flex justify-end">
+                  <a href="<%= tes.file_lampiran %>" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline flex items-center">
+                    <i class="fa-solid fa-file-pdf mr-1 text-red-500"></i>Unduh Berkas Lampiran Psikotes
+                  </a>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+</main>
+
+<%- include('../partials/footer') %>

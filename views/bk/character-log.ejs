@@ -1,0 +1,281 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+  <!-- Header Section -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div>
+      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+        <a href="/bk/dashboard" class="hover:text-indigo-600">Dashboard BK</a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">Catatan Karakter</span>
+      </div>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight">Jurnal Perkembangan Karakter Siswa</h1>
+      <p class="text-xs sm:text-sm text-slate-600 mt-1">
+        Dokumentasikan perilaku positif (apresiasi) dan catatan pembinaan siswa yang terhubung langsung ke dashboard orang tua.
+      </p>
+    </div>
+
+    <div>
+      <button onclick="openModalAddLog()" class="inline-flex items-center px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-indigo-200 transition-all">
+        <i class="fa-solid fa-plus mr-2"></i>Tambah Catatan Karakter Baru
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Dropdown Siswa -->
+  <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div class="flex items-center space-x-2 text-xs text-slate-600">
+      <i class="fa-solid fa-filter text-indigo-600"></i>
+      <span class="font-bold">Filter Berdasarkan Siswa:</span>
+    </div>
+
+    <form method="GET" action="/bk/character-log" class="flex items-center space-x-2">
+      <select name="siswa_id" onchange="this.form.submit()" class="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="">-- Tampilkan Semua Siswa --</option>
+        <% siswaList.forEach(s => { %>
+          <option value="<%= s.id %>" <%= selectedSiswaId == s.id ? 'selected' : '' %>>
+            <%= s.nama %> (<%= s.kelas %>)
+          </option>
+        <% }) %>
+      </select>
+      <% if (selectedSiswaId) { %>
+        <a href="/bk/character-log" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 rounded">Reset</a>
+      <% } %>
+    </form>
+  </div>
+
+  <!-- List Log Cards -->
+  <div class="space-y-4">
+    <% if (logs.length === 0) { %>
+      <div class="bg-white rounded-2xl p-12 text-center border border-slate-200/80 shadow-sm">
+        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-2xl mb-4">
+          <i class="fa-solid fa-book-open"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">Belum Ada Catatan Karakter</h3>
+        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-6">
+          Klik tombol di bawah untuk mulai mendokumentasikan observasi perilaku siswa di sekolah.
+        </p>
+        <button onclick="openModalAddLog()" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition-colors">
+          <i class="fa-solid fa-plus mr-1.5"></i>Tambah Catatan Pertama
+        </button>
+      </div>
+    <% } else { %>
+      <div class="grid grid-cols-1 gap-4">
+        <% logs.forEach(log => { %>
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm transition-all hover:border-slate-300">
+            
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide <%= log.kategori === 'positif' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>">
+                  <i class="<%= log.kategori === 'positif' ? 'fa-solid fa-star text-emerald-600' : 'fa-solid fa-triangle-exclamation text-amber-600' %> mr-1.5"></i>
+                  <%= log.kategori === 'positif' ? 'Apresiasi Positif' : 'Perlu Pembinaan' %>
+                </span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                  <%= log.dimensi %>
+                </span>
+                <span class="text-xs font-black px-2 py-0.5 rounded-md <%= log.poin >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' %>">
+                  <%= log.poin >= 0 ? '+' + log.poin : log.poin %> Poin
+                </span>
+              </div>
+
+              <div class="flex items-center space-x-3 text-xs text-slate-400">
+                <span><%= log.tanggal %></span>
+                <form action="/bk/character-log/hapus/<%= log.id %>" method="POST" onsubmit="return confirm('Hapus catatan karakter ini?')">
+                  <button type="submit" class="text-slate-400 hover:text-rose-600 transition-colors p-1" title="Hapus Catatan">
+                    <i class="fa-regular fa-trash-can"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <div>
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Siswa</span>
+                <div class="text-base font-extrabold text-slate-800 mt-0.5"><%= log.nama_siswa %></div>
+                <div class="text-xs text-slate-500 font-semibold"><%= log.kelas %></div>
+                <div class="text-xs text-slate-600 mt-2">
+                  <span class="text-slate-400">Wali:</span> <%= log.nama_wali %>
+                </div>
+              </div>
+
+              <div class="md:col-span-2 space-y-3">
+                <div>
+                  <h3 class="font-bold text-slate-800 text-sm"><%= log.judul %></h3>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"><%= log.deskripsi %></p>
+                </div>
+
+                <!-- Tips Aksi Orang Tua di Rumah -->
+                <div class="bg-indigo-50/50 p-3 rounded-xl border border-indigo-100 text-xs">
+                  <span class="font-bold text-indigo-900 block mb-1">
+                    <i class="fa-solid fa-house-chimney-user mr-1 text-indigo-600"></i>Panduan Aksi untuk Orang Tua di Rumah:
+                  </span>
+                  <p class="text-slate-700 italic">"<%= log.aksi_di_rumah %>"</p>
+                </div>
+
+                <!-- Status Respon Wali Murid -->
+                <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <% if (log.status_wali === 'didampingi') { %>
+                    <div class="bg-emerald-50 text-emerald-800 p-2.5 rounded-xl border border-emerald-200 w-full">
+                      <div class="font-bold flex items-center mb-1">
+                        <i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i>
+                        Orang Tua Telah Mengonfirmasi Pendampingan di Rumah (<%= log.tanggal_didampingi %>)
+                      </div>
+                      <% if (log.tanggapan_wali) { %>
+                        <div class="italic text-[11px] text-emerald-900 bg-white/70 p-2 rounded-lg mt-1">
+                          "<%= log.tanggapan_wali %>"
+                        </div>
+                      <% } %>
+                    </div>
+                  <% } else { %>
+                    <div class="text-amber-600 font-medium flex items-center">
+                      <i class="fa-solid fa-clock mr-1.5 text-amber-500"></i>
+                      Menunggu konfirmasi & tanggapan orang tua di rumah
+                    </div>
+                  <% } %>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+</main>
+
+<!-- Modal Tambah Catatan Karakter Baru -->
+<div id="modalAddLog" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-seedling"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Tambah Catatan Karakter</h3>
+          <p class="text-xs text-slate-500">Dokumentasikan observasi perilaku & tips pendampingan</p>
+        </div>
+      </div>
+      <button onclick="closeModalAddLog()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <form action="/bk/character-log/tambah" method="POST" class="space-y-4">
+      
+      <!-- Pilih Siswa -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Pilih Siswa <span class="text-rose-500">*</span>
+        </label>
+        <select name="siswa_id" required class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500">
+          <% siswaList.forEach(s => { %>
+            <option value="<%= s.id %>"><%= s.nama %> &mdash; Kelas <%= s.kelas %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <!-- Kategori & Poin -->
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Kategori Catatan <span class="text-rose-500">*</span>
+          </label>
+          <select name="kategori" id="logKategori" onchange="autoAdjustPoin()" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+            <option value="positif">🌟 Apresiasi Positif</option>
+            <option value="pembinaan">⚠️ Perlu Pembinaan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Poin Karakter
+          </label>
+          <input type="number" name="poin" id="logPoin" value="10" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+        </div>
+      </div>
+
+      <!-- Dimensi & Tanggal -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Dimensi Karakter <span class="text-rose-500">*</span>
+          </label>
+          <select name="dimensi" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+            <option value="Kedisiplinan & Tanggung Jawab">Kedisiplinan & Tanggung Jawab</option>
+            <option value="Gotong Royong & Empati">Gotong Royong & Empati</option>
+            <option value="Bernalar Kritis & Logika">Bernalar Kritis & Logika</option>
+            <option value="Kreativitas & Inovasi">Kreativitas & Inovasi</option>
+            <option value="Kemandirian & Motivasi">Kemandirian & Motivasi</option>
+            <option value="Beriman & Berakhlak Mulia">Beriman & Berakhlak Mulia</option>
+            <option value="Pengendalian Emosi & Sosial">Pengendalian Emosi & Sosial</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Tanggal Observasi <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" name="tanggal" required value="<%= new Date().toISOString().split('T')[0] %>"
+            class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+        </div>
+      </div>
+
+      <!-- Judul Singkat -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Judul Catatan Observasi <span class="text-rose-500">*</span>
+        </label>
+        <input type="text" name="judul" required placeholder="Contoh: Sangat Aktif Memimpin Diskusi Praktik Komputer"
+          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200">
+      </div>
+
+      <!-- Deskripsi Observasi -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Uraian Observasi di Sekolah <span class="text-rose-500">*</span>
+        </label>
+        <textarea name="deskripsi" rows="3" required placeholder="Jelaskan situasi perilaku yang diamati secara objektif..."
+          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200"></textarea>
+      </div>
+
+      <!-- Tips Aksi di Rumah untuk Ortu -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+          Rekomendasi Aksi Pendampingan Orang Tua di Rumah <span class="text-rose-500">*</span>
+        </label>
+        <textarea name="aksi_di_rumah" rows="2" required placeholder="Berikan tips konkret yang bisa dilakukan orang tua di rumah..."
+          class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-emerald-50/40"></textarea>
+      </div>
+
+      <div class="flex justify-end space-x-3 pt-2">
+        <button type="button" onclick="closeModalAddLog()" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md">Simpan & Terbitkan</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModalAddLog() {
+    document.getElementById('modalAddLog').classList.remove('hidden');
+  }
+  function closeModalAddLog() {
+    document.getElementById('modalAddLog').classList.add('hidden');
+  }
+  function autoAdjustPoin() {
+    const kat = document.getElementById('logKategori').value;
+    const poinInput = document.getElementById('logPoin');
+    if (kat === 'positif') {
+      poinInput.value = 10;
+    } else {
+      poinInput.value = -5;
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

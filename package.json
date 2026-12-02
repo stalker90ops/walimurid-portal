@@ -1,0 +1,27 @@
+{
+  "name": "portal-walimurid-bk",
+  "version": "1.0.0",
+  "description": "Portal Wali Murid - Konsultasi & Ruang Tumbuh Kembang (Kolaborasi dengan Guru BK)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "wali-murid",
+    "bimbingan-konseling",
+    "sekolah",
+    "karakter",
+    "minat-bakat",
+    "konsultasi"
+  ],
+  "author": "SMK/Sekolah Sahabat Keluarga",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^7.0.2",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^1.4.5-lts.1"
+  }
+}
