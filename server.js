@@ -37,7 +37,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Multer Upload Configuration
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    const uploadDir = path.join(__dirname, 'uploads');
+    const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -859,10 +859,14 @@ app.post('/bk/hasil-tes/unggah-eksternal', requireRole('bk'), upload.single('ber
 // -------------------------------------------------------------
 // START SERVER
 // -------------------------------------------------------------
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`=======================================================`);
-  console.log(`🌟 PORTAL WALI MURID & RUANG KONSULTASI BK BERJALAN!`);
-  console.log(`📍 Alamat Lokal: http://localhost:${PORT}`);
-  console.log(`🌐 Jaringan LAN: http://0.0.0.0:${PORT}`);
-  console.log(`=======================================================`);
-});
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`=======================================================`);
+    console.log(`🌟 PORTAL WALI MURID & RUANG KONSULTASI BK BERJALAN!`);
+    console.log(`📍 Alamat Lokal: http://localhost:${PORT}`);
+    console.log(`🌐 Jaringan LAN: http://0.0.0.0:${PORT}`);
+    console.log(`=======================================================`);
+  });
+}
+
+module.exports = app;

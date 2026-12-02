@@ -3,12 +3,13 @@ const path = require('node:path');
 const fs = require('node:fs');
 const bcrypt = require('bcryptjs');
 
-const dbPath = path.join(__dirname, 'data', 'walimurid.db');
-
-// Pastikan folder data ada
-if (!fs.existsSync(path.join(__dirname, 'data'))) {
-  fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
+// Di hosting serverless (Netlify) hanya /tmp yang bisa ditulis
+const dataDir = process.env.DB_DIR || path.join(__dirname, 'data');
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
 }
+
+const dbPath = path.join(dataDir, 'walimurid.db');
 
 const db = new DatabaseSync(dbPath);
 
